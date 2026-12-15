@@ -67,16 +67,52 @@ class AdminController extends Controller
     public function updateUser(Request $request, User $user)
     {
         $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:120'],
+            'email' => ['sometimes', 'required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'employee_code' => ['sometimes', 'required', 'string', 'max:40', Rule::unique('users', 'employee_code')->ignore($user->id)],
             'role_id' => ['required', 'exists:roles,id'],
             'department_id' => ['nullable', 'exists:departments,id'],
             'status' => ['required', 'in:active,inactive'],
             'position' => ['nullable', 'string', 'max:100'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'password' => ['nullable', 'string', 'min:6'],
         ]);
 
-        $user->update($validated);
-        AttendanceAuditLog::record($request->user()->id, 'user.updated', "Memperbarui role/status {$user->name}");
+        if ($user->id === $request->user()->id && $validated['status'] !== 'active') {
+            return back()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
 
-        return back()->with('success', "Data pengguna {$user->name} diperbarui.");
+        if (! empty($validated['password'])) {
+            $validated['password'] = Hash::make($validated['password']);
+        } else {
+            unset($validated['password']);
+        }
+
+        $user->update($validated);
+        AttendanceAuditLog::record($request->user()->id, 'user.updated', "Memperbarui profil/role {$user->name}");
+
+        return back()->with('success', "Profil pengguna {$user->name} berhasil diperbarui.");
+    }
+
+    public function destroyUser(Request $request, User $user, \App\Services\FaceRecognitionService $faceService)
+    {
+        $actor = $request->user();
+
+        if ($user->id === $actor->id) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        if ($user->isSuperAdmin() && ! $actor->isSuperAdmin()) {
+            abort(403, 'Hanya Super Admin yang berwenang menghapus akun Super Admin.');
+        }
+
+        $deletedName = $user->name;
+        $faceService->deleteUserFaceFiles($user, true);
+        $user->delete();
+
+        AttendanceAuditLog::record($actor->id, 'user.deleted', "Menghapus akun & file biometrik {$deletedName}");
+
+        return back()->with('success', "Akun pengguna {$deletedName} beserta file wajahnya telah dihapus.");
     }
 
     public function roles()

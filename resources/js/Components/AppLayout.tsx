@@ -16,6 +16,7 @@ import {
     ScanFace,
     Shield,
     Sun,
+    Timer,
     Users,
     X,
 } from 'lucide-react';
@@ -109,11 +110,11 @@ export default function AppLayout({ title, subtitle, activePath, children }: Pro
     const showToast = Boolean((flash?.success || flash?.error) && dismissedFlash !== flashKey);
 
     const navContent = (
-        <div className="d-flex flex-column h-100">
+        <div className="d-flex flex-column h-100" style={{ minHeight: 0 }}>
             <Link
                 href="/attendance"
                 onClick={() => setMobileOpen(false)}
-                className="d-flex align-items-center justify-content-between text-decoration-none px-2 pb-3 mb-1"
+                className="d-flex align-items-center justify-content-between text-decoration-none px-2 pb-3 mb-1 flex-shrink-0"
                 style={{ borderBottom: '1px solid var(--pk-border)' }}
             >
                 <div className="d-flex align-items-center gap-2.5" style={{ gap: 10 }}>
@@ -132,7 +133,7 @@ export default function AppLayout({ title, subtitle, activePath, children }: Pro
                 </span>
             </Link>
 
-            <div className="flex-grow-1 overflow-y-auto pe-1">
+            <div className="pk-sidebar-nav pe-1">
                 <div className="pk-nav-section">Utama</div>
                 <Link
                     href="/attendance"
@@ -165,8 +166,16 @@ export default function AppLayout({ title, subtitle, activePath, children }: Pro
                     <CheckSquare size={17} />
                     <span>Cuti &amp; Izin</span>
                 </Link>
+                <Link
+                    href="/overtimes"
+                    onClick={() => setMobileOpen(false)}
+                    className={`pk-sidebar-link ${activePath === '/overtimes' ? 'active' : ''}`}
+                >
+                    <Timer size={17} />
+                    <span>Lembur WFO</span>
+                </Link>
 
-                {(hasPerm(user, 'hrd.dashboard') || hasPerm(user, 'hrd.leaves') || hasPerm(user, 'hrd.schedules')) && (
+                {(hasPerm(user, 'hrd.dashboard') || hasPerm(user, 'hrd.leaves') || hasPerm(user, 'hrd.overtimes') || hasPerm(user, 'hrd.schedules')) && (
                     <>
                         <div className="pk-nav-section">Manajemen HRD</div>
                         {hasPerm(user, 'hrd.dashboard') && (
@@ -187,6 +196,16 @@ export default function AppLayout({ title, subtitle, activePath, children }: Pro
                             >
                                 <FileSpreadsheet size={17} />
                                 <span>Approval Cuti</span>
+                            </Link>
+                        )}
+                        {(hasPerm(user, 'hrd.overtimes') || hasPerm(user, 'hrd.leaves')) && (
+                            <Link
+                                href="/hrd/overtimes"
+                                onClick={() => setMobileOpen(false)}
+                                className={`pk-sidebar-link ${activePath === '/hrd/overtimes' ? 'active' : ''}`}
+                            >
+                                <Timer size={17} />
+                                <span>Kelola Lembur</span>
                             </Link>
                         )}
                         {hasPerm(user, 'hrd.schedules') && (
@@ -245,14 +264,17 @@ export default function AppLayout({ title, subtitle, activePath, children }: Pro
                     className={`pk-sidebar-link ${activePath === '/personalization' ? 'active' : ''}`}
                 >
                     <Palette size={17} />
-                    <span>Personalisasi</span>
+                    <span>Profil &amp; Personalisasi</span>
                 </Link>
             </div>
 
-            <div className="pt-3 mt-2" style={{ borderTop: '1px solid var(--pk-border)' }}>
-                <div
-                    className="d-flex align-items-center gap-2 p-2 rounded-3 mb-2"
-                    style={{ background: 'var(--pk-surface-subtle)', border: '1px solid var(--pk-border)' }}
+            <div className="flex-shrink-0 pt-3 mt-2" style={{ borderTop: '1px solid var(--pk-border)' }}>
+                <Link
+                    href="/personalization"
+                    onClick={() => setMobileOpen(false)}
+                    className="d-flex align-items-center gap-2 p-2 rounded-3 mb-2 text-decoration-none"
+                    style={{ background: 'var(--pk-surface-subtle)', border: '1px solid var(--pk-border)', color: 'var(--pk-text)' }}
+                    title="Edit Profil & Personalisasi"
                 >
                     <div className="position-relative flex-shrink-0">
                         <div
@@ -279,7 +301,7 @@ export default function AppLayout({ title, subtitle, activePath, children }: Pro
                             {user?.employee_code || user?.email}
                         </div>
                     </div>
-                </div>
+                </Link>
                 <form onSubmit={handleLogout}>
                     <button
                         type="submit"

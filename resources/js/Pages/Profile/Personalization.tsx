@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Head, router, usePage } from '@inertiajs/react';
-import { Check, CheckCircle2, Globe, Moon, Palette, Sparkles, Sun } from 'lucide-react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Check, CheckCircle2, Eye, EyeOff, Globe, Moon, Palette, Sparkles, Sun, UserCog } from 'lucide-react';
 import AppLayout, { applyThemeAttributes } from '@/Components/AppLayout';
 import type { AccentName, SharedPageProps, ThemeMode } from '@/types';
 
@@ -22,6 +22,23 @@ export default function Personalization() {
     const [accent, setAccent] = useState<AccentName>(pref.accent);
     const [locale, setLocale] = useState<'id' | 'en'>(pref.locale);
     const [saving, setSaving] = useState(false);
+    const [showPwd, setShowPwd] = useState(false);
+
+    const profileForm = useForm({
+        name: auth.user?.name || '',
+        email: auth.user?.email || '',
+        phone: auth.user?.phone || '',
+        position: auth.user?.position || '',
+        password: '',
+    });
+
+    const saveProfile = (e: React.FormEvent) => {
+        e.preventDefault();
+        profileForm.post('/profile', {
+            preserveScroll: true,
+            onSuccess: () => profileForm.setData('password', ''),
+        });
+    };
 
     const updateAndSave = (nextMode: ThemeMode, nextAccent: AccentName, nextLocale: 'id' | 'en') => {
         setMode(nextMode);
@@ -41,14 +58,100 @@ export default function Personalization() {
 
     return (
         <AppLayout
-            title="Personalisasi Tampilan"
-            subtitle="Sesuaikan tema terang/gelap, warna aksen workspace, dan preferensi bahasa Anda"
+            title="Profil & Personalisasi Tampilan"
+            subtitle="Perbarui profil akun serta sesuaikan tema terang/gelap, warna aksen, dan bahasa"
             activePath="/personalization"
         >
-            <Head title="Personalisasi" />
+            <Head title="Profil & Personalisasi" />
 
             <div className="row g-4">
                 <div className="col-12 col-xl-8 d-flex flex-column gap-4">
+                    {/* Profil Akun Saya */}
+                    <div className="pk-card p-3 p-md-4">
+                        <div className="d-flex align-items-center gap-2 mb-3">
+                            <div className="pk-icon-box pk-icon-box-sm pk-icon-accent">
+                                <UserCog size={17} />
+                            </div>
+                            <div>
+                                <h2 className="h6 fw-bold mb-0">Profil Akun Saya</h2>
+                                <div style={{ fontSize: '0.78rem', color: 'var(--pk-muted)' }}>
+                                    Perbarui nama, email, jabatan, no. HP, atau kata sandi ({auth.user?.employee_code || auth.user?.role?.name})
+                                </div>
+                            </div>
+                        </div>
+
+                        <form onSubmit={saveProfile} className="row g-3">
+                            <div className="col-12 col-md-6">
+                                <label className="form-label small fw-semibold">Nama Lengkap</label>
+                                <input
+                                    type="text"
+                                    className={`form-control ${profileForm.errors.name ? 'is-invalid' : ''}`}
+                                    value={profileForm.data.name}
+                                    onChange={(e) => profileForm.setData('name', e.target.value)}
+                                    required
+                                />
+                                {profileForm.errors.name && <div className="invalid-feedback">{profileForm.errors.name}</div>}
+                            </div>
+                            <div className="col-12 col-md-6">
+                                <label className="form-label small fw-semibold">Email Perusahaan</label>
+                                <input
+                                    type="email"
+                                    className={`form-control ${profileForm.errors.email ? 'is-invalid' : ''}`}
+                                    value={profileForm.data.email}
+                                    onChange={(e) => profileForm.setData('email', e.target.value)}
+                                    required
+                                />
+                                {profileForm.errors.email && <div className="invalid-feedback">{profileForm.errors.email}</div>}
+                            </div>
+                            <div className="col-12 col-md-6">
+                                <label className="form-label small fw-semibold">Jabatan</label>
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={profileForm.data.position}
+                                    onChange={(e) => profileForm.setData('position', e.target.value)}
+                                    placeholder="Contoh: Super Admin & Lead Developer"
+                                />
+                            </div>
+                            <div className="col-12 col-md-6">
+                                <label className="form-label small fw-semibold">No. HP / Telepon</label>
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={profileForm.data.phone}
+                                    onChange={(e) => profileForm.setData('phone', e.target.value)}
+                                    placeholder="0812..."
+                                />
+                            </div>
+                            <div className="col-12 col-md-6">
+                                <label className="form-label small fw-semibold">Password Baru (Opsional)</label>
+                                <div className="input-group">
+                                    <input
+                                        type={showPwd ? 'text' : 'password'}
+                                        className={`form-control ${profileForm.errors.password ? 'is-invalid' : ''}`}
+                                        value={profileForm.data.password}
+                                        onChange={(e) => profileForm.setData('password', e.target.value)}
+                                        placeholder="Kosongkan jika tidak ingin mengubah"
+                                    />
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary d-inline-flex align-items-center"
+                                        onClick={() => setShowPwd((v) => !v)}
+                                        aria-label={showPwd ? 'Sembunyikan password' : 'Lihat password'}
+                                    >
+                                        {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                                    </button>
+                                </div>
+                                {profileForm.errors.password && <div className="invalid-feedback d-block">{profileForm.errors.password}</div>}
+                            </div>
+                            <div className="col-12 d-flex justify-content-end">
+                                <button type="submit" className="btn pk-btn-primary px-4" disabled={profileForm.processing}>
+                                    {profileForm.processing ? 'Menyimpan...' : 'Simpan Profil Saya'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
                     {/* Mode Tampilan dengan Mini Wireframe Preview */}
                     <div className="pk-card p-3 p-md-4">
                         <div className="d-flex justify-content-between align-items-center mb-3">
