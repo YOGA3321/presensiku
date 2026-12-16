@@ -572,6 +572,23 @@ h1, h2, h3, h4, h5, h6,
     border-radius: 10px;
 }
 
+/* Preserve seamless Bootstrap input-group corner merging */
+.input-group > .form-control:not(:first-child),
+.input-group > .form-select:not(:first-child),
+.input-group > .input-group-text:not(:first-child),
+.input-group > .btn:not(:first-child) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.input-group > .form-control:not(:last-child),
+.input-group > .form-select:not(:last-child),
+.input-group > .input-group-text:not(:last-child),
+.input-group > .btn:not(:last-child) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
 .pk-badge-soft {
     display: inline-flex;
     align-items: center;
@@ -840,39 +857,216 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* =====================================================================
-   Split-Screen Enterprise Login
+   Split-Screen Modern Enterprise Login
    ===================================================================== */
 .pk-login-shell {
     min-height: 100vh;
-    display: flex;
-    background-color: var(--pk-bg);
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    background-color: var(--pk-surface);
 }
 
 .pk-login-showcase {
     position: relative;
     overflow: hidden;
-    background: radial-gradient(circle at 18% 18%, rgba(var(--pk-accent-rgb), 0.35), transparent 52%),
-                radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.22), transparent 48%),
-                #0b0f19;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(28px, 3.6vw, 52px);
+    background:
+        radial-gradient(680px circle at 14% 12%, rgba(14, 165, 233, 0.28), transparent 60%),
+        radial-gradient(540px circle at 88% 82%, rgba(99, 102, 241, 0.24), transparent 60%),
+        radial-gradient(420px circle at 76% 18%, rgba(16, 185, 129, 0.14), transparent 55%),
+        #070b14;
     color: #f8fafc;
 }
 
-.pk-login-showcase::after {
+.pk-login-showcase::before {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
     pointer-events: none;
-    opacity: 0.45;
 }
 
-.pk-login-feature {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(8px);
+.pk-login-headline-accent {
+    background: linear-gradient(120deg, #38bdf8 0%, #818cf8 55%, #34d399 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.pk-login-preview-card {
+    position: relative;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.03) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 20px;
+    padding: 22px 24px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.pk-login-stat-tile {
+    background: rgba(15, 23, 42, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 13px;
+    padding: 12px 14px;
+}
+
+.pk-login-pill-dark {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: rgba(241, 245, 249, 0.9);
+}
+
+.pk-login-form-pane {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(22px, 3vw, 44px);
+    background-color: var(--pk-surface);
+}
+
+[data-bs-theme="dark"] .pk-login-form-pane {
+    background-color: #0b0e16;
+}
+
+.pk-auth-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 14px;
     border-radius: 12px;
-    padding: 14px 16px;
+    background-color: var(--pk-bg);
+    border: 1.5px solid var(--pk-border-strong);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.pk-auth-field:hover {
+    border-color: rgba(var(--pk-accent-rgb), 0.45);
+}
+
+.pk-auth-field:focus-within {
+    background-color: var(--pk-surface);
+    border-color: var(--pk-accent);
+    box-shadow: 0 0 0 4px rgba(var(--pk-accent-rgb), 0.14);
+}
+
+.pk-auth-field.is-invalid {
+    border-color: var(--pk-danger);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.pk-auth-field-icon {
+    color: var(--pk-muted);
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    transition: color 0.16s ease;
+}
+
+.pk-auth-field:focus-within .pk-auth-field-icon {
+    color: var(--pk-accent);
+}
+
+.pk-auth-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--pk-text);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.pk-auth-input::placeholder {
+    color: var(--pk-muted);
+    font-weight: 400;
+    opacity: 0.72;
+}
+
+.pk-auth-eye-btn {
+    border: 0;
+    background: transparent;
+    color: var(--pk-muted);
+    padding: 6px;
+    margin-right: -4px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.pk-auth-eye-btn:hover {
+    color: var(--pk-text);
+    background-color: var(--pk-surface-subtle);
+}
+
+.pk-login-submit {
+    height: 48px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    background: linear-gradient(135deg, var(--pk-accent) 0%, rgba(var(--pk-accent-rgb), 0.86) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--pk-accent-contrast);
+    box-shadow: 0 8px 20px -6px rgba(var(--pk-accent-rgb), 0.5);
+    transition: transform 0.15s ease, box-shadow 0.18s ease, filter 0.15s ease;
+}
+
+.pk-login-submit:hover:not(:disabled) {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px -6px rgba(var(--pk-accent-rgb), 0.58);
+    color: var(--pk-accent-contrast);
+}
+
+.pk-login-submit:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.pk-login-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.pk-login-submit svg {
+    transition: transform 0.16s ease;
+}
+
+.pk-login-submit:hover:not(:disabled) svg {
+    transform: translateX(3px);
+}
+
+@media (max-width: 991.98px) {
+    .pk-login-shell {
+        grid-template-columns: 1fr;
+    }
+    .pk-login-showcase {
+        display: none;
+    }
 }
 
 /* =====================================================================
