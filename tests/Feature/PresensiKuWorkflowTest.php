@@ -521,6 +521,11 @@ class PresensiKuWorkflowTest extends TestCase
 
     public function test_failed_face_verification_preserves_nonce_for_retry_and_consumes_once_succeeded(): void
     {
+        config([
+            'attendance.gps_max_accuracy_meters' => 5000,
+            'attendance.gps_max_sample_age_seconds' => 180,
+        ]);
+
         $staff = User::where('email', 'staff@presensiku.test')->firstOrFail();
         $nonce = $this->actingAs($staff)->getJson('/attendance/location-challenge')->json('nonce');
 
